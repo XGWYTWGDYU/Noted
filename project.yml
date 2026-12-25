@@ -1,0 +1,65 @@
+name: Noted
+options:
+  bundleIdPrefix: app.noted
+  deploymentTarget: { macOS: "15.0", iOS: "18.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ARCHS: arm64
+    SWIFT_EMIT_LOC_STRINGS: NO
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  Noted-macOS:
+    type: application
+    platform: macOS
+    sources: [{ path: apps/Shared, excludes: [Web] }, apps/macOS, { path: apps/Shared/Web, type: folder, buildPhase: resources }]
+    dependencies: [{ framework: build/NotedCore.xcframework, embed: false }]
+    settings:
+      base:
+        PRODUCT_NAME: Noted
+        PRODUCT_BUNDLE_IDENTIFIER: app.noted.mac
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+    info:
+      path: apps/macOS/Info.plist
+      properties: &info
+        CFBundleDisplayName: Noted
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hans
+        NSLocalNetworkUsageDescription: Noted 通过本地网络在你的设备之间直接同步笔记,不经过任何服务器。
+        NSBonjourServices: [_noted-sync._tcp]
+        CFBundleURLTypes: [{ CFBundleURLName: app.noted, CFBundleURLSchemes: [noted] }]
+  Noted-iOS:
+    type: application
+    platform: iOS
+    sources: [{ path: apps/Shared, excludes: [Web] }, apps/iOS, { path: apps/Shared/Web, type: folder, buildPhase: resources }]
+    dependencies: [{ framework: build/NotedCore.xcframework, embed: false }]
+    settings:
+      base:
+        PRODUCT_NAME: Noted
+        PRODUCT_BUNDLE_IDENTIFIER: app.noted.ios
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: apps/iOS/Info.plist
+      properties:
+        <<: *info
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  NotedTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [{ path: apps/Shared, excludes: [Web] }, apps/Tests]
+    dependencies: [{ framework: build/NotedCore.xcframework, embed: false }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGN_IDENTITY: "-", PRODUCT_BUNDLE_IDENTIFIER: app.noted.tests, ASSETCATALOG_COMPILER_APPICON_NAME: "" } }
+schemes:
+  NotedTests:
+    build: { targets: { NotedTests: [test] } }
+    test: { targets: [NotedTests] }

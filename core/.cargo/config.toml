@@ -1,0 +1,3 @@
+# 编译产物都放在项目根目录的 build 里。
+[build]
+target-dir = "../build/target"

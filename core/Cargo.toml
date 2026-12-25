@@ -1,0 +1,43 @@
+[package]
+name = "noted-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Markdown storage and peer-to-peer LAN sync for Noted"
+
+[lib]
+name = "noted_core"
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+blake3 = "1"
+diffy = "0.4"
+getrandom = "0.2"
+libc = "0.2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+snow = "0.9"
+spake2 = "0.4"
+thiserror = "1"
+uniffi = "0.28"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "debuginfo"
+panic = "unwind"
