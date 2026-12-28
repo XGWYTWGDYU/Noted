@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'unsafe-inline'; style-src file: 'unsafe-inline'; font-src file:; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="katex.min.css">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;-webkit-user-select:none}
+#out{display:flow-root;padding:6px 2px;text-align:center;font:15px -apple-system,sans-serif;color:#24262b}
+.dark #out{color:#eceef2}.error{color:#d9534f;font-size:13px;text-align:left;white-space:pre-wrap}
+svg{max-width:100%;height:auto}.katex{font-size:1.25em}
+</style></head><body><div id="out"></div>
+<script src="katex.min.js"></script><script src="mermaid.min.js"></script>
+<script>
+let turn = 0;
+function report(){ webkit.messageHandlers.size.postMessage(Math.ceil(document.getElementById('out').getBoundingClientRect().height)); }
+async function render(kind, source, dark){
+  const mine = ++turn, out = document.getElementById('out');
+  document.documentElement.className = dark ? 'dark' : '';
+  try {
+    if (kind === 'math') katex.render(source, out, {displayMode: true, throwOnError: true});
+    else {
+      mermaid.initialize({startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'neutral', fontFamily: '-apple-system'});
+      const r = await mermaid.render('g' + mine, source);
+      if (mine !== turn) return;
+      out.innerHTML = r.svg;
+    }
+  } catch (e) {
+    if (mine !== turn) return;
+    document.querySelectorAll('body > [id^=dg]').forEach(n => n.remove());
+    out.textContent = ''; const d = document.createElement('div');
+    d.className = 'error'; d.textContent = String(e.message || e); out.append(d);
+  }
+  report();
+}
+new ResizeObserver(report).observe(document.getElementById('out'));
+</script></body></html>
